@@ -1,50 +1,91 @@
-#include <stdio.h>
-#include <string.h>
+#include <iostream>
+#include <string>
+using namespace std;
+
+// Function to perform XOR
+string xorOperation(string a, string b)
+{
+    string result = "";
+
+    for (int i = 1; i < b.length(); i++)
+    {
+        if (a[i] == b[i])
+            result += '0';
+        else
+            result += '1';
+    }
+
+    return result;
+}
+
+// Function to calculate CRC
+string calculateCRC(string data, string generator)
+{
+    int genLength = generator.length();
+
+    string temp = data.substr(0, genLength);
+
+    for (int i = genLength; i < data.length(); i++)
+    {
+        if (temp[0] == '1')
+            temp = xorOperation(temp, generator);
+        else
+            temp = xorOperation(temp, string(genLength, '0'));
+
+        temp += data[i];
+    }
+
+    // Final XOR
+    if (temp[0] == '1')
+        temp = xorOperation(temp, generator);
+    else
+        temp = xorOperation(temp, string(genLength, '0'));
+
+    return temp;
+}
 
 int main()
 {
-    char data[100], divisor[30], temp[130];
-    int i, j, dataLen, divLen;
+    string data, generator;
 
-    printf("Enter data bits: ");
-    scanf("%s", data);
+    cout << "========== SENDER SIDE ==========\n\n";
 
-    printf("Enter generator: ");
-    scanf("%s", divisor);
+    cout << "Enter Data Bits: ";
+    cin >> data;
 
-    dataLen = strlen(data);
-    divLen = strlen(divisor);
+    cout << "Enter Generator: ";
+    cin >> generator;
 
-    strcpy(temp, data);
+    // Number of extra zero bits
+    int extraZeros = generator.length() - 1;
 
-    printf("\nNew message when adding generator - 1 zeros\n");
-    printf("%d - 1 = %d\n", divLen, divLen - 1);
+    // Add extra zeros
+    string dataWithZeros = data + string(extraZeros, '0');
 
-    for(i = 0; i < divLen - 1; i++)
-        temp[dataLen + i] = '0';
+    // Calculate CRC
+    string crc = calculateCRC(dataWithZeros, generator);
 
-    temp[dataLen + divLen - 1] = '\0';
+    // Create transmitted data
+    string transmittedData = data + crc;
 
-    printf("New message: %s\n", temp);
+    cout << "\n----------- OUTPUT -----------\n";
 
-    for(i = 0; i < dataLen; i++)
-    {
-        if(temp[i] == '1')
-        {
-            for(j = 0; j < divLen; j++)
-                temp[i + j] =
-                (temp[i + j] == divisor[j]) ? '0' : '1';
-        }
-    }
+    cout << "Data Bits              : " << data << endl;
+    cout << "Generator              : " << generator << endl;
 
-    printf("\nAfter calculation value of CRC: ");
-    for(i = dataLen; i < dataLen + divLen - 1; i++)
-        printf("%c", temp[i]);
+    cout << "Number of Extra 0 Bits : "
+         << extraZeros << endl;
 
-    printf("\nTransmitted codeword: %s", data);
+    cout << "Data + Extra 0 Bits    : "
+         << dataWithZeros << endl;
 
-    for(i = dataLen; i < dataLen + divLen - 1; i++)
-        printf("%c", temp[i]);
+    cout << "CRC Remainder          : "
+         << crc << endl;
+
+    cout << "Transmitted Data       : "
+         << transmittedData << endl;
+
+    cout << "\n=================================\n";
 
     return 0;
 }
